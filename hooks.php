@@ -7,12 +7,14 @@ if (file_exists($autoload_path)) { require_once $autoload_path; }
 require_once __DIR__ . '/includes/common.inc';
 require_once __DIR__ . '/includes/events.inc';
 use ksfraser\RelatedTo\DTO\RelatedRecordDto;
-define('SS_ksf_FA_HRM_Leave', 174 << 8);
-if (!defined('SA_LEAVE_VIEW')) {
-    define('SA_LEAVE_VIEW', SS_ksf_FA_HRM_Leave | 1);
-    define('SA_LEAVE_MANAGE', SS_ksf_FA_HRM_Leave | 2);
-    define('SA_LEAVE_APPROVE', SS_ksf_FA_HRM_Leave | 3);
-    define('SA_LEAVE_ADMIN', SS_ksf_FA_HRM_Leave | 4);
+if (!defined('SS_KSF_HRM')) {
+    define('SS_KSF_HRM', 117 << 8);
+}
+if (!defined('SA_KSF_HRM_LEAVE_VIEW')) {
+    define('SA_KSF_HRM_LEAVE_VIEW', SS_KSF_HRM | 15);
+    define('SA_KSF_HRM_LEAVE_MANAGE', SS_KSF_HRM | 16);
+    define('SA_KSF_HRM_LEAVE_APPROVE', SS_KSF_HRM | 17);
+    define('SA_KSF_HRM_LEAVE_ADMIN', SS_KSF_HRM | 18);
 }
 class hooks_ksf_FA_HRM_Leave extends hooks {
     const RESPONDERS = array('RELATED_TO_FIELDS', 'LEAVE_REQUEST_RESOLVE', 'LEAVE_REQUEST_FIELDS', 'LEAVE_REQUEST_LIST');
@@ -21,11 +23,11 @@ class hooks_ksf_FA_HRM_Leave extends hooks {
     function install_tabs($app) { }
     function install_options($app) { }
     function install_access() {
-        $security_sections[SS_ksf_FA_HRM_Leave] = _("Leave Management");
-        $security_areas['SA_LEAVE_VIEW'] = array(SA_LEAVE_VIEW, _("View leave"));
-        $security_areas['SA_LEAVE_MANAGE'] = array(SA_LEAVE_MANAGE, _("Manage leave"));
-        $security_areas['SA_LEAVE_APPROVE'] = array(SA_LEAVE_APPROVE, _("Approve leave"));
-        $security_areas['SA_LEAVE_ADMIN'] = array(SA_LEAVE_ADMIN, _("Administer leave"));
+        $security_sections[SS_KSF_HRM] = _("Leave Management");
+        $security_areas['SA_KSF_HRM_LEAVE_VIEW'] = array(SA_KSF_HRM_LEAVE_VIEW, _("View leave"));
+        $security_areas['SA_KSF_HRM_LEAVE_MANAGE'] = array(SA_KSF_HRM_LEAVE_MANAGE, _("Manage leave"));
+        $security_areas['SA_KSF_HRM_LEAVE_APPROVE'] = array(SA_KSF_HRM_LEAVE_APPROVE, _("Approve leave"));
+        $security_areas['SA_KSF_HRM_LEAVE_ADMIN'] = array(SA_KSF_HRM_LEAVE_ADMIN, _("Administer leave"));
         return array($security_areas, $security_sections);
     }
     function activate_extension($company, $check_only = true) {
@@ -42,11 +44,11 @@ class hooks_ksf_FA_HRM_Leave extends hooks {
     }
     public function getModuleConstants(&$data, $opts = null) {
         $data['constants'] = array(
-            'SS_ksf_FA_HRM_Leave' => SS_ksf_FA_HRM_Leave,
-            'SA_LEAVE_VIEW' => SA_LEAVE_VIEW,
-            'SA_LEAVE_MANAGE' => SA_LEAVE_MANAGE,
-            'SA_LEAVE_APPROVE' => SA_LEAVE_APPROVE,
-            'SA_LEAVE_ADMIN' => SA_LEAVE_ADMIN,
+            'SS_KSF_HRM' => SS_KSF_HRM,
+            'SA_KSF_HRM_LEAVE_VIEW' => SA_KSF_HRM_LEAVE_VIEW,
+            'SA_KSF_HRM_LEAVE_MANAGE' => SA_KSF_HRM_LEAVE_MANAGE,
+            'SA_KSF_HRM_LEAVE_APPROVE' => SA_KSF_HRM_LEAVE_APPROVE,
+            'SA_KSF_HRM_LEAVE_ADMIN' => SA_KSF_HRM_LEAVE_ADMIN,
         );
         return true;
     }
