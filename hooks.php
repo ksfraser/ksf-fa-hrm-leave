@@ -7,6 +7,7 @@ if (file_exists($autoload_path)) { require_once $autoload_path; }
 require_once __DIR__ . '/includes/common.inc';
 require_once __DIR__ . '/includes/events.inc';
 use ksfraser\RelatedTo\DTO\RelatedRecordDto;
+use ksfraser\FrontAccounting\Common\Traits\WorkflowHooksTrait;
 if (!defined('SS_KSF_HRM')) {
     define('SS_KSF_HRM', 117 << 8);
 }
@@ -17,9 +18,14 @@ if (!defined('SA_KSF_HRM_LEAVE_VIEW')) {
     define('SA_KSF_HRM_LEAVE_ADMIN', SS_KSF_HRM | 18);
 }
 class hooks_ksf_FA_HRM_Leave extends hooks {
+    use WorkflowHooksTrait;
     const RESPONDERS = array('RELATED_TO_FIELDS', 'LEAVE_REQUEST_RESOLVE', 'LEAVE_REQUEST_FIELDS', 'LEAVE_REQUEST_LIST');
     var $module_name = 'ksf_FA_HRM_Leave';
     var $version = '1.0.0';
+    function __construct() {
+        parent::__construct();
+        $this->registerWorkflowType('leave_request', 'ksf_fa_hrm_leave');
+    }
     function install_tabs($app) { }
     function install_options($app) { }
     function install_access() {
@@ -115,6 +121,24 @@ class hooks_ksf_FA_HRM_Leave extends hooks {
         $state = isset($data['state']) ? (string) $data['state'] : '';
         $service = new \Ksfraser\FrontAccounting\HRM\Leave\Service\LeaveRequestService();
         $data['result'] = $service->listForPerson((int) $data['person_id'], $state);
+        return null;
+    }
+    public function leave_before_save(&$data, $opts = null) {
+        $payload = is_array($data) ? $data : array();
+        $this->fireWorkflowHook('leave_request', 'before_save', $payload);
+        return null;
+    }
+    public function leave_after_save(&$data, $opts = null) {
+        $payload = is_array($data) ? $data : array();
+        $this->fireWorkflowHook('leave_request', 'after_save', $payload);
+        return null;
+    }
+    public function leave_before_delete(&$data, $opts = null) {
+        $this->fireWorkflowHook('leave_request', 'before_delete', $data);
+        return null;
+    }
+    public function leave_after_delete(&$data, $opts = null) {
+        $this->fireWorkflowHook('leave_request', 'after_delete', $data);
         return null;
     }
 }
